@@ -2071,29 +2071,32 @@
 
     function buildCarousels() {
       // Section 4: Wedding Functions
+      function renderFuncCard(fn, lang = 'en') {
+        const dict = typeof I18N !== 'undefined' ? I18N[lang] : null;
+        const tFn = (dict && dict.funcs && dict.funcs[fn.id]) || {};
+        return `
+          <img class="func-bg-art" src="${ART.funcBg[fn.id]}" alt="" />
+          <div class="func-inner" style="border:1.5px solid rgba(212,175,103,0.65);border-radius:160px 160px 18px 18px;padding:14px 12px;height:100%;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,253,248,0.48);">
+            <div>
+              <img src="images/fn-${fn.id}.png" alt="${tFn.name || fn.name}" style="width:92px;height:92px;object-fit:contain;margin:0 auto 6px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.12));" />
+              <h3 class="func-title">${tFn.name || fn.name}</h3>
+            </div>
+            <div class="func-info">
+              <strong>${tFn.date || fn.date}</strong>
+              ${tFn.day || fn.day}<br/>
+              ${tFn.time || fn.time}
+            </div>
+            <div class="func-footer-ornament">${(dict && dict.shubhPrasang) || 'Shubh Prasang'}</div>
+          </div>
+        `;
+      }
+
       initCarousel('funcCarousel', 'funcDots', 'funcPrev', 'funcNext', WEDDING_CONFIG.functions, (fn) => {
         const card = document.createElement('div');
         card.className = 'c3d-card';
+        card.dataset.fnId = fn.id;
         card.style.background = fn.bg;
-        if (fn.image) {
-          card.innerHTML = `<img src="${fn.image}" alt="${fn.name}" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;" />`;
-        } else {
-          card.innerHTML = `
-            <img class="func-bg-art" src="${ART.funcBg[fn.id]}" alt="" />
-            <div class="func-inner">
-              <div>
-                <div class="func-icon">${fn.icon}</div>
-                <h3 class="func-title">${fn.name}</h3>
-              </div>
-              <div class="func-info">
-                <strong>${fn.date}</strong>
-                ${fn.day}<br/>
-                ${fn.time}
-              </div>
-              <div class="func-footer-ornament">Shubh Prasang</div>
-            </div>
-          `;
-        }
+        card.innerHTML = renderFuncCard(fn, 'en');
         return card;
       });
 
@@ -2231,6 +2234,205 @@
     }
 
     boot();
+  </script>
+
+  <!-- Language Switcher (English / Hindi / Gujarati) -->
+  <style>
+    .lang-fab {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 300;
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 103, 0.55);
+      box-shadow: 0 6px 20px rgba(56, 15, 24, 0.16);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #6e1f2f;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .lang-btn.active {
+      background: #6e1f2f;
+      color: #efe0b4;
+    }
+  </style>
+  <div class="lang-fab" role="group" aria-label="Select Language">
+    <button type="button" class="lang-btn active" onclick="setLang('en', this)">EN</button>
+    <button type="button" class="lang-btn" onclick="setLang('hi', this)">हिं</button>
+    <button type="button" class="lang-btn" onclick="setLang('gu', this)">ગુજ</button>
+  </div>
+  <script>
+    const I18N = {
+      en: {
+        together: 'Together with their families',
+        mahimaParents: 'Daughter of Parvinbhai & Daxaben',
+        miteshParents: 'Son of Rameshbhai & Varshaben',
+        quote: '“We joyfully invite you to celebrate the beautiful beginning of our forever.”',
+        datePill: '29 January 2027 | Friday',
+        pheras: 'Pheras: 09:00 AM',
+        saveEyebrow: 'Save The Date',
+        saveTitle: 'Shubh Vivah',
+        pullHint: 'Pull or tap tassel to unroll',
+        calBtn: 'Add to Calendar',
+        funcEyebrow: 'Celebrations',
+        funcTitle: 'Wedding Functions',
+        memEyebrow: 'Memories',
+        memTitle: 'Our Celebration',
+        venueEyebrow: 'Venue',
+        venueTitle: 'Wedding Location',
+        dirBtn: 'Get Directions',
+        copyBtn: 'Copy Address',
+        closingHead: "We can't wait to celebrate with you!",
+        closingSub: 'Your presence and blessings will make our celebration even more special.',
+        closingSign: 'With love and blessings,<br/><strong>Parvinbhai, Daxaben &amp; Family</strong>',
+        closingCouple: 'Mahima &amp; Mitesh',
+        shubhPrasang: 'Shubh Prasang',
+        funcs: {
+          ganesh: { name: 'Ganesh Sthapna', date: '26 January 2027', day: 'Tuesday', time: '09:00 AM – 01:30 PM' },
+          malamurat: { name: 'Malamurat', date: '27 January 2027', day: 'Wednesday', time: '06:00 PM – 09:00 PM' },
+          food: { name: 'Wedding Lunch', date: '27 January 2027', day: 'Wednesday', time: '10:00 AM – 12:00 PM' },
+          haldi: { name: 'Haldi', date: '28 January 2027', day: 'Thursday', time: '06:00 PM – 09:00 PM' },
+          hastmelap: { name: 'Hast Melap', date: '29 January 2027', day: 'Friday', time: '06:00 AM – 09:00 AM' },
+          pheras: { name: 'Wedding & Pheras', date: '29 January 2027', day: 'Friday', time: '09:00 AM' }
+        }
+      },
+      hi: {
+        together: 'दोनों परिवारों के स्नेह एवं आशीर्वाद सहित',
+        mahimaParents: 'सुपुत्री: प्रवीणभाई एवं दक्षाबेन',
+        miteshParents: 'सुपुत्र: रमेशभाई एवं वर्षाबेन',
+        quote: '“हमारी नई जीवन यात्रा के इस पावन शुभारंभ पर आपका स्नेहपूर्ण स्वागत है।”',
+        datePill: '29 जनवरी 2027 | शुक्रवार',
+        pheras: 'फेरे: प्रातः 09:00 बजे',
+        saveEyebrow: 'तारीख याद रखें',
+        saveTitle: 'शुभ विवाह',
+        pullHint: 'तारीख देखने के लिए टैप करें',
+        calBtn: 'कैलेंडर में जोड़ें',
+        funcEyebrow: 'शुभ प्रसंग',
+        funcTitle: 'विवाह कार्यक्रम',
+        memEyebrow: 'यादें',
+        memTitle: 'हमारा उत्सव',
+        venueEyebrow: 'विवाह स्थल',
+        venueTitle: 'कार्यक्रम का स्थान',
+        dirBtn: 'रास्ता देखें',
+        copyBtn: 'पता कॉपी करें',
+        closingHead: 'आपके साथ इस खुशी को मनाने का हमें बेसब्री से इंतज़ार है!',
+        closingSub: 'आपकी उपस्थिति और आशीर्वाद हमारे इस उत्सव को और भी खास बना देंगे।',
+        closingSign: 'स्नेह और आशीर्वाद सहित,<br/><strong>प्रवीणभाई, दक्षाबेन एवं परिवार</strong>',
+        closingCouple: 'महिमा एवं मितेश',
+        shubhPrasang: 'शुभ प्रसंग',
+        funcs: {
+          ganesh: { name: 'गणेश स्थापना', date: '26 जनवरी 2027', day: 'मंगलवार', time: '09:00 AM – 01:30 PM' },
+          malamurat: { name: 'माळामुरत', date: '27 जनवरी 2027', day: 'बुधवार', time: '06:00 PM – 09:00 PM' },
+          food: { name: 'विवाह भोजन', date: '27 जनवरी 2027', day: 'बुधवार', time: '10:00 AM – 12:00 PM' },
+          haldi: { name: 'हल्दी', date: '28 जनवरी 2027', day: 'गुरुवार', time: '06:00 PM – 09:00 PM' },
+          hastmelap: { name: 'हस्त मिलाप', date: '29 जनवरी 2027', day: 'शुक्रवार', time: '06:00 AM – 09:00 AM' },
+          pheras: { name: 'विवाह एवं फेरे', date: '29 जनवरी 2027', day: 'शुक्रवार', time: 'प्रातः 09:00 AM' }
+        }
+      },
+      gu: {
+        together: 'બંને પરિવારોના સ્નેહ અને આશીર્વાદ સાથે',
+        mahimaParents: 'સુપુત્રી: પ્રવીણભાઈ અને દક્ષાબેન',
+        miteshParents: 'સુપુત્ર: રમેશભાઈ અને વર્ષાબેન',
+        quote: '“અમારા જીવનની આ નવી સુંદર શરૂઆતની ઉજવણીમાં આપને સ્નેહભર્યું આમંત્રણ છે.”',
+        datePill: '29 જાન્યુઆરી 2027 | શુક્રવાર',
+        pheras: 'ફેરા: સવારે 09:00 વાગ્યે',
+        saveEyebrow: 'તારીખ યાદ રાખશો',
+        saveTitle: 'શુભ વિવાહ',
+        pullHint: 'તારીખ જોવા માટે ટેપ કરો',
+        calBtn: 'કેલેન્ડરમાં ઉમેરો',
+        funcEyebrow: 'શુભ પ્રસંગો',
+        funcTitle: 'લગ્નના કાર્યક્રમો',
+        memEyebrow: 'યાદો',
+        memTitle: 'અમારી ઉજવણી',
+        venueEyebrow: 'લગ્ન સ્થળ',
+        venueTitle: 'કાર્યક્રમનું સ્થળ',
+        dirBtn: 'રસ્તો જુઓ',
+        copyBtn: 'સરનામું કોપી કરો',
+        closingHead: 'આપની સાથે આ ખુશી ઉજવવા અમે આતુર છીએ!',
+        closingSub: 'આપની હાજરી અને આશીર્વાદ અમારા આ પ્રસંગને વધુ યાદગાર બનાવશે.',
+        closingSign: 'સ્નેહ અને આશીર્વાદ સહ,<br/><strong>પ્રવીણભાઈ, દક્ષાબેન અને પરિવાર</strong>',
+        closingCouple: 'મહિમા અને મિતેશ',
+        shubhPrasang: 'શુભ પ્રસંગ',
+        funcs: {
+          ganesh: { name: 'ગણેશ સ્થાપના', date: '26 જાન્યુઆરી 2027', day: 'મંગળવાર', time: '09:00 AM – 01:30 PM' },
+          malamurat: { name: 'માળામુહૂર્ત', date: '27 જાન્યુઆરી 2027', day: 'બુધવાર', time: '06:00 PM – 09:00 PM' },
+          food: { name: 'લગ્ન ભોજન', date: '27 જાન્યુઆરી 2027', day: 'બુધવાર', time: '10:00 AM – 12:00 PM' },
+          haldi: { name: 'પીઠી', date: '28 જાન્યુઆરી 2027', day: 'ગુરુવાર', time: '06:00 PM – 09:00 PM' },
+          hastmelap: { name: 'હસ્ત મેળાપ', date: '29 જાન્યુઆરી 2027', day: 'શુક્રવાર', time: '06:00 AM – 09:00 AM' },
+          pheras: { name: 'લગ્ન અને ફેરા', date: '29 જાન્યુઆરી 2027', day: 'શુક્રવાર', time: 'સવારે 09:00 AM' }
+        }
+      }
+    };
+
+    function setLang(lang, btn) {
+      const t = I18N[lang] || I18N.en;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const setTxt = (sel, val, html = false) => {
+        const el = document.querySelector(sel);
+        if (el) el[html ? 'innerHTML' : 'textContent'] = val;
+      };
+
+      setTxt('#secMain .together-line', t.together);
+      const parents = document.querySelectorAll('#secMain .parent-line');
+      if (parents[0]) parents[0].textContent = t.mahimaParents;
+      if (parents[1]) parents[1].textContent = t.miteshParents;
+      setTxt('#secMain .invite-quote', t.quote);
+      setTxt('#secMain .hero-date-pill', t.datePill);
+      setTxt('#secMain .hero-pheras', t.pheras);
+
+      setTxt('#secSaveDate .eyebrow', t.saveEyebrow);
+      setTxt('#secSaveDate .sec-title', t.saveTitle);
+      setTxt('#secSaveDate .pull-hint', t.pullHint);
+      setTxt('#addCalendarBtn', t.calBtn);
+
+      setTxt('#secFunctions .eyebrow', t.funcEyebrow);
+      setTxt('#secFunctions .sec-title', t.funcTitle);
+
+      setTxt('#secGallery .eyebrow', t.memEyebrow);
+      setTxt('#secGallery .sec-title', t.memTitle);
+
+      setTxt('#secLocation .eyebrow', t.venueEyebrow);
+      setTxt('#secLocation .sec-title', t.venueTitle);
+      setTxt('#directionsBtn', t.dirBtn);
+      setTxt('#copyAddressBtn', t.copyBtn);
+
+      setTxt('#secClosing .closing-headline', t.closingHead);
+      setTxt('#secClosing .closing-sub', t.closingSub);
+      setTxt('#secClosing .closing-sign', t.closingSign, true);
+      setTxt('#secClosing .closing-couple', t.closingCouple, true);
+
+      document.querySelectorAll('#funcCarousel .c3d-card').forEach(card => {
+        const fnId = card.dataset.fnId;
+        const fn = WEDDING_CONFIG.functions.find(f => f.id === fnId);
+        if (fn && t.funcs && t.funcs[fnId]) {
+          const tf = t.funcs[fnId];
+          const titleEl = card.querySelector('.func-title');
+          const infoEl = card.querySelector('.func-info');
+          const footEl = card.querySelector('.func-footer-ornament');
+          if (titleEl) titleEl.textContent = tf.name;
+          if (infoEl) infoEl.innerHTML = `<strong>${tf.date}</strong>${tf.day}<br/>${tf.time}`;
+          if (footEl) footEl.textContent = t.shubhPrasang;
+        }
+      });
+    }
   </script>
 </body>
 
